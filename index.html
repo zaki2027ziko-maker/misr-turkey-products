@@ -205,6 +205,7 @@
   var AI_ENDPOINT = 'https://text.pollinations.ai/';
   var AI_TIMEOUT_MS = 25000;
   var AI_LABEL = '(رد بالذكاء الاصطناعي)';
+  var OFFICIAL_UNKNOWN = 'المعلومة دي مش متوفرة عندي. للاستفسار والطلب: 01067438288 / 01063700842';
   var AI_FAIL = 'الذكاء الاصطناعي مش متاح دلوقتي، هرد عليك من المعلومات الرسمية:';
   var AI_ON_MSG = 'تمام، اسألني أي حاجة. هحاول أجاوبك من معلومات الشركة. لو الذكاء الاصطناعي مش متاح في اللحظة دي، هرد عليك من المعلومات الرسمية.';
 
@@ -284,6 +285,16 @@
     return resolve(raw).text;
   }
 
+  function tidyAI(t) {
+    return String(t)
+      .split('\n')
+      .map(function (line) { return line.replace(/[ \t\u00A0]+$/g, ''); })
+      .join('\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .replace(/[ \t]{2,}/g, ' ')
+      .trim();
+  }
+
   function toAsciiDigits(s) {
     return s.replace(/[\u0660-\u0669]/g, function (d) {
       return String(d.charCodeAt(0) - 0x0660);
@@ -308,7 +319,18 @@
     for (var j = 0; j < nums.length; j++) {
       if (ALLOWED_NUMBERS.indexOf(nums[j]) === -1) return null;
     }
-    return t;
+
+    // لو الرد فيه جملة «مش متوفر عندي» مع كلام تاني، نشيل الجملة الرسمية ونسيب الإجابة،
+    // ولو مفيش إجابة حقيقية نرجّع الجملة الرسمية لوحدها.
+    if (t.indexOf('المعلومة دي مش متوفرة عندي') !== -1) {
+      var rest = t
+        .replace(/المعلومة دي مش متوفرة عندي\.?/g, ' ')
+        .replace(/للاستفسار والطلب:?\s*01067438288\s*\/\s*01063700842/g, ' ');
+      rest = tidyAI(rest);
+      if (rest.length >= 15 && /[\u0600-\u06FF]/.test(rest)) t = rest;
+      else t = OFFICIAL_UNKNOWN;
+    }
+    return tidyAI(t);
   }
 
   function askAI(question, done) {
@@ -386,7 +408,7 @@
     { label: 'السعر', reply: R.price }
   ];
 
-  var api = { answer: answer, normalize: normalize, resolve: resolve, sanitizeAI: sanitizeAI, R: R, CHIPS: CHIPS, AI_SYSTEM: AI_SYSTEM };
+  var api = { answer: answer, normalize: normalize, resolve: resolve, sanitizeAI: sanitizeAI, tidyAI: tidyAI, R: R, CHIPS: CHIPS, AI_SYSTEM: AI_SYSTEM };
 
   if (typeof module === 'object' && module.exports) {
     module.exports = api;
@@ -406,12 +428,19 @@
       window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
     }
 
-    function addRow(who, text) {
+    function addRow(who, text, label) {
       var row = document.createElement('div');
       row.className = 'row ' + who;
       var bubble = document.createElement('div');
       bubble.className = 'bubble';
       bubble.textContent = text;
+      if (label) {
+        bubble.appendChild(document.createElement('br'));
+        var lab = document.createElement('span');
+        lab.className = 'aiLabel';
+        lab.textContent = label;
+        bubble.appendChild(lab);
+      }
       row.appendChild(bubble);
       chat.appendChild(row);
       scrollDown();
@@ -484,7 +513,7 @@
       var row = typingRow();
       askAI(clean, function (aiText) {
         removeRow(row);
-        if (aiText) addRow('bot', aiText + '\n' + AI_LABEL);
+        if (aiText) addRow('bot', aiText, AI_LABEL);
         else addRow('bot', AI_FAIL + '\n' + R.fallback);
         busy = false;
       });
