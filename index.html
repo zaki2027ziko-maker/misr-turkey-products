@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e7490">
+<title>مساعد مصر تركيا</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230e7490'/%3E%3Ctext x='16' y='22' font-size='15' font-family='Arial' fill='white' text-anchor='middle'%3E%D9%85%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f4f6f8; --ink:#12232e; --muted:#5b7280;
+    --brand:#0e7490; --brand-dark:#155e75; --line:#e2e8f0;
+    --bot-bg:#ffffff; --user-bg:#0e7490;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink); font-size:16px; line-height:1.75;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%;
+  }
+  .app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg)}
+  header{
+    position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;
+    padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top));
+    background:linear-gradient(135deg,var(--brand),var(--brand-dark));color:#fff;
+    box-shadow:0 1px 0 rgba(0,0,0,.08);
+  }
+  .logo{
+    flex:0 0 auto;width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.18);
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;
+  }
+  .titles{min-width:0}
+  h1{margin:0;font-size:16px;font-weight:700;line-height:1.4}
+  .sub{margin:0;font-size:12px;opacity:.88;line-height:1.5}
+  main{flex:1 1 auto;display:flex;flex-direction:column;gap:10px;padding:14px 14px 10px}
+  .intro{
+    background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 16px 16px;text-align:center;
+  }
+  .intro h2{margin:0 0 6px;font-size:19px;font-weight:700}
+  .intro p{margin:0;color:var(--muted);font-size:14px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+  .chip{
+    font-family:inherit;font-size:13.5px;line-height:1.5;cursor:pointer;
+    border:1px solid #cfe0e6;background:#f7fbfc;color:#0f4c5c;
+    border-radius:999px;padding:7px 12px;transition:background .15s ease;
+  }
+  .chip:hover{background:#eaf4f7}
+  .chip:active{transform:scale(.98)}
+  .row{display:flex;width:100%}
+  .row.bot{justify-content:flex-start}
+  .row.user{justify-content:flex-end}
+  .bubble{
+    max-width:87%;padding:10px 14px;border-radius:16px;font-size:15px;
+    white-space:pre-wrap;overflow-wrap:break-word;word-break:break-word;
+  }
+  .row.bot .bubble{background:var(--bot-bg);border:1px solid var(--line);border-top-right-radius:5px}
+  .row.user .bubble{background:var(--user-bg);color:#fff;border-top-left-radius:5px}
+  .typing{display:flex;gap:4px;align-items:center;padding:14px 16px}
+  .typing i{width:6px;height:6px;border-radius:50%;background:#9fb3bd;display:block;animation:blink 1.2s infinite}
+  .typing i:nth-child(2){animation-delay:.2s}
+  .typing i:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}
+  footer{
+    position:sticky;bottom:0;z-index:5;display:flex;gap:8px;align-items:center;
+    padding:10px 12px;padding-bottom:calc(10px + env(safe-area-inset-bottom));
+    background:rgba(244,246,248,.97);border-top:1px solid var(--line);
+  }
+  #msg{
+    flex:1 1 auto;min-width:0;font-family:inherit;font-size:15px;color:var(--ink);
+    background:#fff;border:1px solid #d7e0e6;border-radius:999px;padding:11px 16px;
+  }
+  #msg:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(14,116,144,.15)}
+  #send{
+    flex:0 0 auto;width:46px;height:46px;border:0;border-radius:50%;cursor:pointer;
+    background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;
+  }
+  #send:active{transform:scale(.96)}
+  #send svg{width:20px;height:20px;transform:scaleX(-1)}
+  @media (prefers-reduced-motion:reduce){.typing i{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo" aria-hidden="true">م ت</div>
+    <div class="titles">
+      <h1>مساعد مصر تركيا</h1>
+      <p class="sub">اسأل عن منتجات الشركة ومقاساتها، أو تواصل للاستفسار عن الأسعار والبيع والتوصيل.</p>
+    </div>
+  </header>
+
+  <main id="chat">
+    <section class="intro" aria-label="ترحيب">
+      <h2>أهلًا بيك في مصر تركيا</h2>
+      <p>اسألني عن منتجاتنا ومقاساتها.</p>
+      <div class="chips" id="chips"></div>
+    </section>
+  </main>
+
+  <footer>
+    <input id="msg" type="text" placeholder="اكتب رسالتك…" autocomplete="off" aria-label="اكتب رسالتك">
+    <button id="send" type="button" aria-label="إرسال">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+    </button>
+  </footer>
+</div>
+
+<script id="app">
+(function (root) {
+  'use strict';
+
+  var R = {
+    greet: 'وعليكم السلام، أهلاً بيك! أقدر أساعدك بمعلومات عن منتجات شركة مصر تركيا للصناعات الورقية.',
+
+    dryplus: 'حفاضة دراي بلس منتج بريميم فائق الجودة.\nحفاضة DRY PLUS — مقاس Large: ٣٦ قطعة، الوسط من ١٠٠ إلى ١٧٠ سم، الوزن ٧٠ كجم وأكثر.\nالمنتج ده مصنوع بأعلى جودة.',
+
+    sunclean: 'حفاضة SUN CLEAN — مقاس Large: ٣٦ قطعة، الوسط من ١٠٠ إلى ١٧٠ سم، الوزن ٧٠ كجم وأكثر.\nالمنتج ده مصنوع بأعلى جودة.',
+
+    lifecare: 'حفاضة LIFE CARE — مقاس Large: ٣٦ قطعة، الوسط من ١٠٠ إلى ١٧٠ سم، الوزن ٧٠ كجم وأكثر.\nالمنتج ده مصنوع بأعلى جودة.',
+
+    starsleepy: 'حفاضة ستار سليبي منتج بريميم فائق الجودة.\nحفاضة STAR SLEEPY — مقاس Large: ٣٦ قطعة، الوسط من ١٠٠ إلى ١٧٠ سم، الوزن ٧٠ كجم وأكثر.\nالمنتج ده مصنوع بأعلى جودة.',
+
+    pants: 'بنطلون دراي بلس منتج بريميم فائق الجودة.\nبنطلون دراي بلس للكبار — مقاس Medium: ١٤ قطعة، الوسط من ٨٠ إلى ١٢٠ سم.\nالوزن مش متوفر عندي.\nالمنتج ده مصنوع بأعلى جودة.',
+
+    pad: 'باد دراي بلس منتج بريميم فائق الجودة.\nباد دراي بلس — ٣٠ قطعة، مقاس ٩٠ في ١٨٠ سم.\nالوزن مش متوفر عندي.\nالمنتج ده مصنوع بأعلى جودة.',
+
+    tongue: 'أعواد خافض اللسان الخشبية STAR — ١٠٠ قطعة، مقاس ١.٥ سم في ١.٨ مم.\nالوزن مش متوفر عندي.\nالمنتج ده مصنوع بأعلى جودة.',
+
+    mattress: 'مرتبة STAR الهوائية الطبية المضادة لقرح الفراش — موديل HF6001 وموديل HF62012.\nالمقاس وعدد القطع والوزن مش متوفرين عندي.\nالمنتج ده مصنوع بأعلى جودة.',
+
+    star: 'ستار عندها: حفاضة STAR SLEEPY، أعواد خافض اللسان الخشبية STAR، والمرتبة الهوائية الطبية المضادة لقرح الفراش.\nحفاضة ستار سليبي منتج بريميم فائق الجودة.\nجميع المنتجات مصنوعة بأعلى جودة.',
+
+    xl: 'متوفر مقاس XL في كل المنتجات السابقة.',
+
+    list: 'دي منتجاتنا:\nحفاضات ستار سليبي وحفاضات دراي بلس منتجات بريميم فائقة الجودة.\nحفاضة DRY PLUS — مقاس Large: ٣٦ قطعة، الوسط من ١٠٠ إلى ١٧٠ سم، الوزن ٧٠ كجم وأكثر\nحفاضة SUN CLEAN — مقاس Large: ٣٦ قطعة، الوسط من ١٠٠ إلى ١٧٠ سم، الوزن ٧٠ كجم وأكثر\nحفاضة LIFE CARE — مقاس Large: ٣٦ قطعة، الوسط من ١٠٠ إلى ١٧٠ سم، الوزن ٧٠ كجم وأكثر\nحفاضة STAR SLEEPY — مقاس Large: ٣٦ قطعة، الوسط من ١٠٠ إلى ١٧٠ سم، الوزن ٧٠ كجم وأكثر\nبنطلون دراي بلس للكبار — مقاس Medium: ١٤ قطعة، الوسط من ٨٠ إلى ١٢٠ سم\nباد دراي بلس — ٣٠ قطعة، مقاس ٩٠ في ١٨٠ سم\nأعواد خافض اللسان الخشبية STAR — ١٠٠ قطعة، مقاس ١.٥ سم في ١.٨ مم\nمرتبة STAR الهوائية الطبية المضادة لقرح الفراش — موديل HF6001 وموديل HF62012\nمتوفر مقاس XL في كل المنتجات السابقة\nجميع المنتجات مصنوعة بأعلى جودة.',
+
+    diff: 'حفاضة دراي بلس منتج بريميم فائق الجودة.\nحفاضة DRY PLUS — مقاس Large: ٣٦ قطعة، الوسط من ١٠٠ إلى ١٧٠ سم، الوزن ٧٠ كجم وأكثر.\nالمنتج ده مصنوع بأعلى جودة.\nحفاضة SUN CLEAN — مقاس Large: ٣٦ قطعة، الوسط من ١٠٠ إلى ١٧٠ سم، الوزن ٧٠ كجم وأكثر.\nالمنتج ده مصنوع بأعلى جودة.',
+
+    price: 'المعلومة دي مش متوفرة عندي. للاستفسار والطلب: 01067438288 / 01063700842',
+
+    fallback: 'المعلومة دي مش متوفرة عندي. للاستفسار والطلب: 01067438288 / 01063700842'
+  };
+
+  function normalize(text) {
+    return String(text || '')
+      .toLowerCase()
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+      .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+      .replace(/\u0649/g, '\u064A')
+      .replace(/\u0629/g, '\u0647')
+      .replace(/[\u0660-\u0669]/g, function (d) {
+        return String(d.charCodeAt(0) - 0x0660);
+      })
+      .replace(/[^\p{L}\p{N}]+/gu, ' ')
+      .trim();
+  }
+
+  var PRODUCTS = [
+    { key: 'pants',      words: ['بنطلون', 'بنطال', 'بانتس', 'pants', 'pant'] },
+    { key: 'pad',        words: ['باد', 'مفرش', 'مفارش', 'under pad', 'underpad', 'pad'] },
+    { key: 'tongue',     words: ['خافض', 'لسان', 'اعواد', 'عواد', 'wooden', 'tongue', 'depressor'] },
+    { key: 'mattress',   words: ['مرتبه', 'مراتب', 'mattress', 'decubitus', 'قرح', 'قرحه', 'هوائيه', 'hf6001', 'hf62012'] },
+    { key: 'starsleepy', words: ['ستار سليبي', 'ستار سليبى', 'ستار سليب', 'star sleepy', 'starsleepy', 'سليبي', 'سليبى', 'سليب'] },
+    { key: 'dryplus',    words: ['دراي بلس', 'دراى بلس', 'درايبلس', 'dry plus', 'dryplus', 'دراى', 'دراي'] },
+    { key: 'sunclean',   words: ['صن كلين', 'سن كلين', 'صنكلين', 'sun clean', 'sunclean'] },
+    { key: 'lifecare',   words: ['لايف كير', 'لايفكير', 'life care', 'lifecare', 'لايف'] }
+  ];
+
+  var STAR_WORDS = ['ستار', 'star'];
+  var LIST_WORDS = ['قايمه', 'قائمه', 'منتجات', 'منتج', 'عندكم', 'products', 'product', 'list', 'كتالوج', 'الكتالوج'];
+  var XL_WORDS = ['xl', 'اكس لارج', 'لارج', 'كبير', 'كبيره', 'متوسط', 'medium', 'large', 'مقاس', 'مقاسات', 'size', 'sizes'];
+  var PRICE_WORDS = ['سعر', 'اسعار', 'بكام', 'كام', 'ثمن', 'تمن', 'price', 'prices', 'cost'];
+  var DIFF_WORDS = ['الفرق', 'فرق', 'يفرق', 'difference'];
+  var GREET_WORDS = ['سلام', 'السلام عليكم', 'مرحبا', 'ازيك', 'ازيكم', 'هاي', 'هلا', 'hello', 'hi', 'hey', 'صباح', 'مساء', 'اهلا', 'اهلين', 'صباح الخير', 'مساء الخير'];
+
+  function hasAny(text, words) {
+    for (var i = 0; i < words.length; i++) {
+      if (text.indexOf(normalize(words[i])) !== -1) return true;
+    }
+    return false;
+  }
+
+  function answer(raw) {
+    var text = normalize(raw);
+    if (!text) return R.fallback;
+
+    var greeting = hasAny(text, GREET_WORDS);
+    var body = '';
+
+    if (hasAny(text, DIFF_WORDS)) {
+      body = R.diff;
+    } else {
+      var found = [];
+      for (var i = 0; i < PRODUCTS.length; i++) {
+        if (hasAny(text, PRODUCTS[i].words)) found.push(PRODUCTS[i].key);
+      }
+      if (found.indexOf('pants') !== -1) found = found.filter(function (k) { return k !== 'dryplus'; });
+      if (found.indexOf('pad') !== -1) found = found.filter(function (k) { return k !== 'dryplus'; });
+      if (found.indexOf('starsleepy') !== -1) found = found.filter(function (k) { return k !== 'star'; });
+
+      if (found.length === 1) {
+        body = R[found[0]];
+      } else if (found.length > 1) {
+        body = found.map(function (k) { return R[k]; }).join('\n');
+      } else if (hasAny(text, STAR_WORDS)) {
+        body = R.star;
+      } else if (hasAny(text, LIST_WORDS)) {
+        body = R.list;
+      } else if (hasAny(text, XL_WORDS)) {
+        body = R.xl;
+      } else if (hasAny(text, PRICE_WORDS)) {
+        body = R.price;
+      } else if (greeting) {
+        body = R.greet;
+        greeting = false;
+      } else {
+        body = R.fallback;
+      }
+    }
+
+    if (greeting) body = R.greet + '\n' + body;
+    return body;
+  }
+
+  var CHIPS = [
+    { label: 'دراي بلس', reply: R.dryplus },
+    { label: 'صن كلين', reply: R.sunclean },
+    { label: 'لايف كير', reply: R.lifecare },
+    { label: 'ستار سليبي', reply: R.starsleepy },
+    { label: 'البانتس', reply: R.pants },
+    { label: 'المفارش الطبية', reply: R.pad },
+    { label: 'أعواد خافض لسان', reply: R.tongue },
+    { label: 'المرتبة الهوائية', reply: R.mattress },
+    { label: 'منتجات ستار', reply: R.star },
+    { label: 'مقاس XL', reply: R.xl },
+    { label: 'كل المنتجات', reply: R.list },
+    { label: 'السعر', reply: R.price }
+  ];
+
+  var api = { answer: answer, normalize: normalize, R: R, CHIPS: CHIPS };
+
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+    return;
+  }
+
+  function init() {
+    var chat = document.getElementById('chat');
+    var input = document.getElementById('msg');
+    var sendBtn = document.getElementById('send');
+    var chipsBox = document.getElementById('chips');
+    var busy = false;
+
+    function scrollDown() {
+      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+
+    function addRow(who, text) {
+      var row = document.createElement('div');
+      row.className = 'row ' + who;
+      var bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.textContent = text;
+      row.appendChild(bubble);
+      chat.appendChild(row);
+      scrollDown();
+      return row;
+    }
+
+    function botReply(text) {
+      var row = document.createElement('div');
+      row.className = 'row bot';
+      var bubble = document.createElement('div');
+      bubble.className = 'bubble typing';
+      bubble.setAttribute('aria-label', 'بيكتب');
+      bubble.appendChild(document.createElement('i'));
+      bubble.appendChild(document.createElement('i'));
+      bubble.appendChild(document.createElement('i'));
+      row.appendChild(bubble);
+      chat.appendChild(row);
+      scrollDown();
+      window.setTimeout(function () {
+        row.parentNode.removeChild(row);
+        addRow('bot', text);
+      }, 380);
+    }
+
+    function ask(text, forced) {
+      if (busy) return;
+      var clean = String(text || '').trim();
+      if (!clean) return;
+      busy = true;
+      addRow('user', clean);
+      botReply(forced || answer(clean));
+      window.setTimeout(function () { busy = false; }, 420);
+    }
+
+    CHIPS.forEach(function (chip) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip';
+      btn.textContent = chip.label;
+      btn.addEventListener('click', function () { ask(chip.label, chip.reply); });
+      chipsBox.appendChild(btn);
+    });
+
+    function submit() {
+      var value = input.value;
+      input.value = '';
+      ask(value);
+    }
+
+    sendBtn.addEventListener('click', submit);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submit();
+      }
+    });
+  }
+
+  if (typeof document !== 'undefined' && document.getElementById) {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+</body>
+</html>
