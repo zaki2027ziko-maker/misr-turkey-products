@@ -190,6 +190,7 @@
   var XL_WORDS = ['xl', 'اكس لارج', 'لارج', 'كبير', 'كبيره', 'متوسط', 'medium', 'large', 'مقاس', 'مقاسات', 'size', 'sizes'];
   var PRICE_WORDS = ['سعر', 'اسعار', 'بكام', 'كام', 'ثمن', 'تمن', 'price', 'prices', 'cost'];
   var DIFF_WORDS = ['الفرق', 'فرق', 'يفرق', 'difference'];
+  var WEIGHT_WORDS = ['وزن', 'اوزان', 'كجم', 'كيلو', 'kg', 'weight', 'يزن'];
   var GREET_WORDS = ['سلام', 'السلام عليكم', 'مرحبا', 'ازيك', 'ازيكم', 'هاي', 'هلا', 'hello', 'hi', 'hey', 'صباح', 'مساء', 'اهلا', 'اهلين', 'صباح الخير', 'مساء الخير'];
 
   function hasAny(text, words) {
@@ -247,7 +248,10 @@
     var body = '';
     var matched = true;
 
-    if (hasAny(text, DIFF_WORDS)) {
+    if (hasAny(text, WEIGHT_WORDS)) {
+      // أي سؤال فيه وزن: الجملة الرسمية بس، من غير أي كلام عن الوزن
+      return { text: R.fallback, matched: true };
+    } else if (hasAny(text, DIFF_WORDS)) {
       body = R.diff;
     } else {
       var found = [];
