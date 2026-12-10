@@ -62,9 +62,8 @@
   .typing i:nth-child(3){animation-delay:.4s}
   @keyframes blink{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}
   footer{
-    position:sticky;bottom:0;z-index:5;display:flex;gap:8px;align-items:center;
-    padding:10px 12px;padding-bottom:calc(10px + env(safe-area-inset-bottom));
-    background:rgba(244,246,248,.97);border-top:1px solid var(--line);
+    position:sticky;bottom:0;z-index:5;display:flex;flex-direction:column;
+    background:rgba(244,246,248,.98);border-top:1px solid var(--line);
   }
   #msg{
     flex:1 1 auto;min-width:0;font-family:inherit;font-size:15px;color:var(--ink);
@@ -77,6 +76,19 @@
   }
   #send:active{transform:scale(.96)}
   #send svg{width:20px;height:20px;transform:scaleX(-1)}
+  .modebar{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:7px 14px;background:#f7fbfc;border-bottom:1px solid var(--line);
+  }
+  .composer{display:flex;gap:8px;align-items:center;padding:10px 12px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  .modeState{font-size:12px;color:var(--muted)}
+  .modeToggle{
+    font-family:inherit;font-size:12.5px;cursor:pointer;border-radius:999px;padding:6px 12px;
+    border:1px solid #cfe0e6;background:#fff;color:#0f4c5c;
+  }
+  body.ai-mode .modeToggle{background:var(--brand);border-color:var(--brand);color:#fff}
+  body.ai-mode .modeState{color:var(--brand-dark);font-weight:600}
+  .aiLabel{color:var(--muted);font-size:12.5px}
   @media (prefers-reduced-motion:reduce){.typing i{animation:none}}
 </style>
 </head>
@@ -99,10 +111,16 @@
   </main>
 
   <footer>
-    <input id="msg" type="text" placeholder="اكتب رسالتك…" autocomplete="off" aria-label="اكتب رسالتك">
-    <button id="send" type="button" aria-label="إرسال">
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
-    </button>
+    <div class="modebar">
+      <span class="modeState" id="modeState">الوضع: الردود الجاهزة</span>
+      <button class="modeToggle" id="modeToggle" type="button" aria-pressed="false">اسألني أي حاجة (AI)</button>
+    </div>
+    <div class="composer">
+      <input id="msg" type="text" placeholder="اكتب رسالتك…" autocomplete="off" aria-label="اكتب رسالتك">
+      <button id="send" type="button" aria-label="إرسال">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+      </button>
+    </div>
   </footer>
 </div>
 
@@ -181,12 +199,50 @@
     return false;
   }
 
-  function answer(raw) {
+  // ===== الوضع: ردود جاهزة أو ذكاء اصطناعي (اختياري) =====
+  var mode = 'ready';
+
+  var AI_ENDPOINT = 'https://text.pollinations.ai/';
+  var AI_TIMEOUT_MS = 25000;
+  var AI_LABEL = '(رد بالذكاء الاصطناعي)';
+  var AI_FAIL = 'الذكاء الاصطناعي مش متاح دلوقتي، هرد عليك من المعلومات الرسمية:';
+  var AI_ON_MSG = 'تمام، اسألني أي حاجة. هحاول أجاوبك من معلومات الشركة. لو الذكاء الاصطناعي مش متاح في اللحظة دي، هرد عليك من المعلومات الرسمية.';
+
+  var AI_SYSTEM = [
+    'أنت مساعد خدمة عملاء شركة مصر تركيا للصناعات الورقية. بتتكلم مصري بسيط ومهذب، وردودك قصيرة (٣ سطور كحد أقصى).',
+    'مسموح لك تجاوب من المعلومات دي بس:',
+    '١. حفاضة DRY PLUS — مقاس Large: ٣٦ قطعة، الوسط من ١٠٠ إلى ١٧٠ سم، الوزن ٧٠ كجم وأكثر.',
+    '٢. حفاضة SUN CLEAN — مقاس Large: ٣٦ قطعة، الوسط من ١٠٠ إلى ١٧٠ سم، الوزن ٧٠ كجم وأكثر.',
+    '٣. حفاضة LIFE CARE — مقاس Large: ٣٦ قطعة، الوسط من ١٠٠ إلى ١٧٠ سم، الوزن ٧٠ كجم وأكثر.',
+    '٤. حفاضة STAR SLEEPY — مقاس Large: ٣٦ قطعة، الوسط من ١٠٠ إلى ١٧٠ سم، الوزن ٧٠ كجم وأكثر.',
+    '٥. بنطلون دراي بلس للكبار — مقاس Medium: ١٤ قطعة، الوسط من ٨٠ إلى ١٢٠ سم.',
+    '٦. باد دراي بلس — ٣٠ قطعة، مقاس ٩٠ في ١٨٠ سم.',
+    '٧. أعواد خافض اللسان الخشبية STAR — ١٠٠ قطعة، مقاس ١.٥ سم في ١.٨ مم.',
+    '٨. مرتبة STAR الهوائية الطبية المضادة لقرح الفراش — موديل HF6001 وموديل HF62012.',
+    '٩. متوفر مقاس XL في كل المنتجات السابقة.',
+    'قواعد:',
+    '- ممنوع تخترع أي منتج أو رقم أو سعر أو موديل أو ضمان أو أي معلومة مش في القايمة.',
+    '- ممنوع تذكر أي منتج مش في القايمة.',
+    '- المقاسات تتكتب بالإنجليزي: Large / Medium / XL، وممنوع كبير أو كبيرة أو متوسط أو لارج.',
+    '- ممنوع تذكر الأسعار أو التوصيل أو الشحن أو أماكن البيع.',
+    '- أي سؤال عن حاجة مش في القايمة رد بالجملة دي بالظبط: المعلومة دي مش متوفرة عندي. للاستفسار والطلب: 01067438288 / 01063700842',
+    '- متضيفش أي معلومة من عندك ومتسألش أسئلة زيادة.'
+  ].join('\n');
+
+  // حارس: أي رقم أو كلمة بره المسموح يرجّع الرد الرسمي
+  var ALLOWED_NUMBERS = ['36', '14', '30', '100', '170', '70', '80', '120', '90', '180', '1.5', '1.8', '6001', '62012', '01067438288', '01063700842'];
+  var BANNED_WORDS = ['ضمان', 'بامبرز', 'مناديل', 'ألبان', 'جبن', 'غذائية', 'شامبو', 'صابون', 'خصم', 'جنيه', 'ريال', 'دولار', 'شحن', 'توصيل', 'لارج', 'متوسط', 'كبيرة', 'كبير'];
+
+  var aiCache = {};
+  var aiCooldownUntil = 0;
+
+  function resolve(raw) {
     var text = normalize(raw);
-    if (!text) return R.fallback;
+    if (!text) return { text: R.fallback, matched: false };
 
     var greeting = hasAny(text, GREET_WORDS);
     var body = '';
+    var matched = true;
 
     if (hasAny(text, DIFF_WORDS)) {
       body = R.diff;
@@ -216,14 +272,106 @@
         greeting = false;
       } else {
         body = R.fallback;
+        matched = false;
       }
     }
 
     if (greeting) body = R.greet + '\n' + body;
-    return body;
+    return { text: body, matched: matched };
+  }
+
+  function answer(raw) {
+    return resolve(raw).text;
+  }
+
+  function toAsciiDigits(s) {
+    return s.replace(/[\u0660-\u0669]/g, function (d) {
+      return String(d.charCodeAt(0) - 0x0660);
+    });
+  }
+
+  function sanitizeAI(raw) {
+    if (!raw) return null;
+    var t = String(raw).replace(/\r/g, '').trim();
+    if (t.length < 3) return null;
+    if (t.length > 700) t = t.slice(0, 700);
+    t = t.replace(/\*\*/g, '').replace(/__/g, '').replace(/`/g, '');
+    t = t.replace(/^#+\s*/gm, '').replace(/^[-*]\s+/gm, '');
+    t = t.replace(/\n{3,}/g, '\n\n').trim();
+    if (!/[\u0600-\u06FF]/.test(t)) return null;
+
+    var flat = toAsciiDigits(t);
+    for (var i = 0; i < BANNED_WORDS.length; i++) {
+      if (flat.indexOf(BANNED_WORDS[i]) !== -1) return null;
+    }
+    var nums = flat.match(/\d+(?:\.\d+)?/g) || [];
+    for (var j = 0; j < nums.length; j++) {
+      if (ALLOWED_NUMBERS.indexOf(nums[j]) === -1) return null;
+    }
+    return t;
+  }
+
+  function askAI(question, done) {
+    var key = normalize(question);
+    if (aiCache[key]) {
+      done(aiCache[key]);
+      return;
+    }
+    if (Date.now() < aiCooldownUntil) {
+      done(null);
+      return;
+    }
+    var ctrl = null;
+    try {
+      if (typeof AbortController !== 'undefined') ctrl = new AbortController();
+    } catch (e) {
+      ctrl = null;
+    }
+    var timer = window.setTimeout(function () {
+      if (ctrl) {
+        try { ctrl.abort(); } catch (e) {}
+      }
+    }, AI_TIMEOUT_MS);
+
+    var opts = {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: [
+          { role: 'system', content: AI_SYSTEM },
+          { role: 'user', content: question }
+        ]
+      })
+    };
+    if (ctrl) opts.signal = ctrl.signal;
+
+    fetch(AI_ENDPOINT, opts)
+      .then(function (res) {
+        if (!res.ok) {
+          if (res.status === 402 || res.status === 429) aiCooldownUntil = Date.now() + 45000;
+          throw new Error('ai_status_' + res.status);
+        }
+        return res.text();
+      })
+      .then(function (body) {
+        var clean = sanitizeAI(body);
+        if (!clean) {
+          done(null);
+          return;
+        }
+        aiCache[key] = clean;
+        done(clean);
+      })
+      .catch(function () {
+        done(null);
+      })
+      .then(function () {
+        window.clearTimeout(timer);
+      });
   }
 
   var CHIPS = [
+    { label: 'اسألني أي حاجة (AI)', ai: true },
     { label: 'دراي بلس', reply: R.dryplus },
     { label: 'صن كلين', reply: R.sunclean },
     { label: 'لايف كير', reply: R.lifecare },
@@ -238,7 +386,7 @@
     { label: 'السعر', reply: R.price }
   ];
 
-  var api = { answer: answer, normalize: normalize, R: R, CHIPS: CHIPS };
+  var api = { answer: answer, normalize: normalize, resolve: resolve, sanitizeAI: sanitizeAI, R: R, CHIPS: CHIPS, AI_SYSTEM: AI_SYSTEM };
 
   if (typeof module === 'object' && module.exports) {
     module.exports = api;
@@ -250,6 +398,8 @@
     var input = document.getElementById('msg');
     var sendBtn = document.getElementById('send');
     var chipsBox = document.getElementById('chips');
+    var modeState = document.getElementById('modeState');
+    var modeToggle = document.getElementById('modeToggle');
     var busy = false;
 
     function scrollDown() {
@@ -268,7 +418,7 @@
       return row;
     }
 
-    function botReply(text) {
+    function typingRow() {
       var row = document.createElement('div');
       row.className = 'row bot';
       var bubble = document.createElement('div');
@@ -280,10 +430,35 @@
       row.appendChild(bubble);
       chat.appendChild(row);
       scrollDown();
+      return row;
+    }
+
+    function removeRow(row) {
+      if (row && row.parentNode) row.parentNode.removeChild(row);
+    }
+
+    function botReply(text) {
+      var row = typingRow();
       window.setTimeout(function () {
-        row.parentNode.removeChild(row);
+        removeRow(row);
         addRow('bot', text);
       }, 380);
+    }
+
+    function release() {
+      window.setTimeout(function () { busy = false; }, 300);
+    }
+
+    function setMode(next) {
+      mode = next;
+      var on = mode === 'ai';
+      modeState.textContent = on ? 'الوضع: ذكاء اصطناعي' : 'الوضع: الردود الجاهزة';
+      modeToggle.textContent = on ? 'رجوع للردود الجاهزة' : 'اسألني أي حاجة (AI)';
+      modeToggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (document.body.classList) {
+        if (on) document.body.classList.add('ai-mode');
+        else document.body.classList.remove('ai-mode');
+      }
     }
 
     function ask(text, forced) {
@@ -292,8 +467,27 @@
       if (!clean) return;
       busy = true;
       addRow('user', clean);
-      botReply(forced || answer(clean));
-      window.setTimeout(function () { busy = false; }, 420);
+
+      if (forced) {
+        botReply(forced);
+        release();
+        return;
+      }
+
+      var r = resolve(clean);
+      if (r.matched || mode !== 'ai') {
+        botReply(r.text);
+        release();
+        return;
+      }
+
+      var row = typingRow();
+      askAI(clean, function (aiText) {
+        removeRow(row);
+        if (aiText) addRow('bot', aiText + '\n' + AI_LABEL);
+        else addRow('bot', AI_FAIL + '\n' + R.fallback);
+        busy = false;
+      });
     }
 
     CHIPS.forEach(function (chip) {
@@ -301,8 +495,25 @@
       btn.type = 'button';
       btn.className = 'chip';
       btn.textContent = chip.label;
-      btn.addEventListener('click', function () { ask(chip.label, chip.reply); });
+      if (chip.ai) btn.setAttribute('data-ai', 'true');
+      btn.addEventListener('click', function () {
+        if (chip.ai) {
+          if (mode !== 'ai') {
+            setMode('ai');
+            botReply(AI_ON_MSG);
+          }
+          if (input.focus) input.focus();
+          return;
+        }
+        ask(chip.label, chip.reply);
+      });
       chipsBox.appendChild(btn);
+    });
+
+    modeToggle.addEventListener('click', function () {
+      var on = mode !== 'ai';
+      setMode(on ? 'ai' : 'ready');
+      if (on) botReply(AI_ON_MSG);
     });
 
     function submit() {
@@ -318,6 +529,8 @@
         submit();
       }
     });
+
+    setMode('ready');
   }
 
   if (typeof document !== 'undefined' && document.getElementById) {
